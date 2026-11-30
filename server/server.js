@@ -68,12 +68,14 @@ app.post("/api/refresh", (req, res) => {
   isRefreshing = true;
   lastRefreshLog = [`[${new Date().toISOString()}] refresh started`];
 
-  const child = spawn("node", [path.join(__dirname, "refresh_cache.js")]);
+  // process.execPath is the Node binary running this server, so the refresh
+  // job uses the same Node version and does not depend on "node" being on PATH.
+  const child = spawn(process.execPath, [path.join(__dirname, "refresh_cache.js")]);
 
   child.stdout.on("data", (d) => logRefresh(d.toString().trim()));
   child.stderr.on("data", (d) => logRefresh("ERROR: " + d.toString().trim()));
 
-  // Without this, a failed spawn (for example node not on PATH) emits an
+  // Without this, a failed spawn (for example a missing or unreadable binary) emits an
   // unhandled "error" event and takes the whole server down.
   child.on("error", (err) => {
     isRefreshing = false;
