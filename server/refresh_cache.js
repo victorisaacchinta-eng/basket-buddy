@@ -45,6 +45,7 @@ function runOne(platform, product) {
 
 function main() {
   const cache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) : {};
+  let updated = 0;
 
   for (const product of PRODUCTS) {
     cache[product] = cache[product] || {};
@@ -53,11 +54,20 @@ function main() {
       const items = runOne(platform, product);
       if (items && items.length) {
         cache[product][platform] = items;
+        updated++;
         console.log(`  ok, ${items.length} item(s)`);
       } else {
         console.log(`  kept previous cached value (refresh failed)`);
       }
     }
+  }
+
+  // /api/status uses the file's mtime as "last refreshed", so if nothing was
+  // updated, leave cache.json untouched and exit non-zero instead of making
+  // old data look fresh.
+  if (updated === 0) {
+    console.error("No platform/product pair refreshed, cache.json left unchanged.");
+    process.exit(1);
   }
 
   // Write to a temp file, then rename it over cache.json. The rename replaces
@@ -66,7 +76,7 @@ function main() {
   const tmpFile = CACHE_FILE + ".tmp";
   fs.writeFileSync(tmpFile, JSON.stringify(cache, null, 2));
   fs.renameSync(tmpFile, CACHE_FILE);
-  console.log(`Cache written: ${CACHE_FILE}`);
+  console.log(`Cache written: ${CACHE_FILE} (${updated} pair(s) updated)`);
 }
 
 main();
