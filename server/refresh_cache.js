@@ -43,8 +43,21 @@ function runOne(platform, product) {
   }
 }
 
+// server.js reads an unparseable cache.json as empty, so do the same here.
+// Without this, one corrupt file makes every refresh crash before it fetches
+// anything, and the cache can only be fixed by deleting it by hand.
+function loadCache() {
+  if (!fs.existsSync(CACHE_FILE)) return {};
+  try {
+    const cache = JSON.parse(fs.readFileSync(CACHE_FILE, "utf8"));
+    if (cache && typeof cache === "object" && !Array.isArray(cache)) return cache;
+  } catch {}
+  console.error("cache.json is not a valid cache object, starting from an empty cache.");
+  return {};
+}
+
 function main() {
-  const cache = fs.existsSync(CACHE_FILE) ? JSON.parse(fs.readFileSync(CACHE_FILE, "utf8")) : {};
+  const cache = loadCache();
   let updated = 0;
 
   for (const product of PRODUCTS) {
