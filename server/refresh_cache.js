@@ -65,7 +65,7 @@ function main() {
     for (const platform of Object.keys(SESSIONS)) {
       console.log(`refreshing ${platform} / ${product}...`);
       const items = runOne(platform, product);
-      if (items && items.length) {
+      if (Array.isArray(items) && items.length) {
         cache[product][platform] = items;
         updated++;
         console.log(`  ok, ${items.length} item(s)`);
