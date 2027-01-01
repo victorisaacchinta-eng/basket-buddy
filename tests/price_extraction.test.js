@@ -19,6 +19,8 @@ async function scrape(file, cardText) {
 const SCRIPTS = [
   'search.js',
   'zepto_search.js',
+  'benchmark_scripts/blinkit_template.js',
+  'benchmark_scripts/zepto_template.js',
 ];
 
 for (const file of SCRIPTS) {

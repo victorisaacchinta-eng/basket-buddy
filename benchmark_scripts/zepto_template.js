@@ -10,7 +10,7 @@ return JSON.stringify(await page.evaluate(() => {
     if (!card) return null;
     const text = card.innerText;
     const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
-    const prices = (text.match(/₹\d+/g) || []).map(p => p.replace('₹', ''));
+    const prices = (text.match(/₹\d[\d,]*(?:\.\d+)?/g) || []).map(p => p.replace(/[₹,]/g, ''));
     const sizeMatch = text.match(/\d+\s?(ml|g|kg|l|pack)/i);
     const name = lines.find(l =>
       !/^₹/.test(l) && !noise.test(l) && !/^\d/.test(l) &&
